@@ -55,7 +55,7 @@ kubectl get pods -n mateapp -o wide | grep daemon
 
 View DaemonSet logs (curl requests every 5 seconds):
 ```bash
-kubectl logs -n mateapp -l app=todoapp-server
+kubectl logs -n mateapp daemonset/daemon-todoapp
 ```
 
 Expected output: HTML or JSON response from the todoapp ClusterIP service.
@@ -75,7 +75,11 @@ kubectl get pods -n mateapp | grep cronjob
 
 View CronJob logs:
 ```bash
-kubectl logs -n mateapp -l job-name=<job-name>
+# Get the job name first
+kubectl get jobs -n mateapp
+
+# Then view logs using the job name from the output above
+kubectl logs -n mateapp -l job-name=todoapp-cronejob-<hash>
 ```
 
 Expected output: HTTP response from `/api/health` endpoint of the todoapp.
