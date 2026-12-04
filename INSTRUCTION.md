@@ -28,20 +28,20 @@ kubectl apply -f .infrastructure/clusterIp.yml
 kubectl apply -f .infrastructure/nodeport.yml
 kubectl apply -f .infrastructure/hpa.yml
 kubectl apply -f .infrastructure/daemonset.yml
-kubectl apply -f .infrastructure/cronejob.yml
+kubectl apply -f .infrastructure/cronjob.yml
 ```
 
 4. Verify everything is running:
 ```bash
-kubectl get pods -n todoapp
-kubectl get daemonset -n todoapp
-kubectl get cronjob -n todoapp
+kubectl get pods -n mateapp
+kubectl get daemonset -n mateapp
+kubectl get cronjob -n mateapp
 ```
 
 ## Access the App
 
 ```bash
-kubectl port-forward -n todoapp service/todoapp-service 8080:80
+kubectl port-forward -n mateapp service/todoapp-service 8080:80
 ```
 
 Then open: http://localhost:8080
@@ -50,12 +50,12 @@ Then open: http://localhost:8080
 
 Check that a DaemonSet pod is running on each node:
 ```bash
-kubectl get pods -n todoapp -o wide | grep daemon
+kubectl get pods -n mateapp -o wide | grep daemon
 ```
 
 View DaemonSet logs (curl requests every 5 seconds):
 ```bash
-kubectl logs -n todoapp -l app=todoapp-server
+kubectl logs -n mateapp -l app=todoapp-server
 ```
 
 Expected output: HTML or JSON response from the todoapp ClusterIP service.
@@ -64,18 +64,18 @@ Expected output: HTML or JSON response from the todoapp ClusterIP service.
 
 Check CronJob status:
 ```bash
-kubectl get cronjob -n todoapp
+kubectl get cronjob -n mateapp
 ```
 
 After 4 minutes, a Job will be triggered. Check created jobs and their pods:
 ```bash
-kubectl get jobs -n todoapp
-kubectl get pods -n todoapp | grep cronejob
+kubectl get jobs -n mateapp
+kubectl get pods -n mateapp | grep cronjob
 ```
 
 View CronJob logs:
 ```bash
-kubectl logs -n todoapp -l job-name=<job-name>
+kubectl logs -n mateapp -l job-name=<job-name>
 ```
 
 Expected output: HTTP response from `/api/health` endpoint of the todoapp.

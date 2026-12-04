@@ -2,7 +2,7 @@ apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: todoapp-cronejob
-  namespace: todoapp
+  namespace: mateapp
 spec:
   schedule: "*/4 * * * *"
   concurrencyPolicy: Allow
@@ -15,11 +15,11 @@ spec:
         spec:
           containers:
           - name: hello
-            image: ikulyk404/busyboxplus:curl
+            image: busyboxplus:curl
             command:
               - /bin/sh
               - -c
-              - curl http://todoapp-service.todoapp.svc.cluster.local/api/health
+              - curl http://todoapp-service.mateapp.svc.cluster.local/api/health
             resources:
               requests:
                 cpu: "100m"

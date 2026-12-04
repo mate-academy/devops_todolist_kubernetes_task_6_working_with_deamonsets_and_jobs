@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: daemon-todoapp
-  namespace: todoapp
+  namespace: mateapp
   labels:
     app: todoapp-server
 spec:
@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: toooapp-server
-          image: ikulyk404/busyboxplus:curl
-          command: ["sh", "-c", "while true; do curl http://todoapp-service.todoapp.svc.cluster.local; sleep 5; done"]
+          image: busyboxplus:curl
+          command: ["sh", "-c", "while true; do curl http://todoapp-service.mateapp.svc.cluster.local; sleep 5; done"]
           resources:
             requests:
               cpu: "100m"
