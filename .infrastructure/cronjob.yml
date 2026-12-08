@@ -1,0 +1,39 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todoapp-health
+  namespace: mateapp
+spec:
+  schedule: "*/4 * * * *"
+  successfulJobsHistoryLimit: 10
+  failedJobsHistoryLimit: 5
+  concurrencyPolicy: Allow
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app: todoapp-health
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: curl
+              image: busyboxplus:curl
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "$(date -u) Checking ToDo app health"
+                  curl --fail --show-error --silent --connect-timeout 5 --max-time 15 \
+                    http://todoapp-service.todoapp.svc.cluster.local/api/health
+                  status=$?
+                  echo
+                  echo "curl exit code: $status"
+                  exit "$status"
+              resources:
+                requests:
+                  cpu: "10m"
+                  memory: "16Mi"
+                limits:
+                  cpu: "100m"
+                  memory: "32Mi"

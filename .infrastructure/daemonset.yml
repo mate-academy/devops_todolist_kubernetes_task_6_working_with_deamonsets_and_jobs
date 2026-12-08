@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: todoapp-curl
+  namespace: mateapp
+spec:
+  selector:
+    matchLabels:
+      app: todoapp-curl
+  template:
+    metadata:
+      labels:
+        app: todoapp-curl
+    spec:
+      containers:
+        - name: curl
+          image: busyboxplus:curl
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              next_request=$(date +%s)
+              while true; do
+                echo "$(date -u) Requesting ToDo app"
+                curl --fail --show-error --silent --connect-timeout 2 --max-time 4 \
+                  http://todoapp-service.todoapp.svc.cluster.local/
+                status=$?
+                echo "curl exit code: $status"
+                next_request=$((next_request + 5))
+                now=$(date +%s)
+                # Skip missed slots if the process was delayed beyond a deadline.
+                while [ "$next_request" -lt "$now" ]; do
+                  next_request=$((next_request + 5))
+                done
+                delay=$((next_request - now))
+                if [ "$delay" -gt 0 ]; then
+                  sleep "$delay"
+                fi
+              done
+          resources:
+            requests:
+              cpu: "10m"
+              memory: "16Mi"
+            limits:
+              cpu: "100m"
+              memory: "32Mi"
