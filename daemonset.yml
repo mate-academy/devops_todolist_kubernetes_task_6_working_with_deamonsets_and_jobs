@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: todoapp-http-check
+  namespace: mateapp
+spec:
+  selector:
+    matchLabels:
+      app: todoapp-http-check
+  template:
+    metadata:
+      labels:
+        app: todoapp-http-check
+    spec:
+      containers:
+        - name: curl
+          image: ikulyk404/busyboxplus:curl
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              url=http://todoapp-service.todoapp.svc/api/health
+              while true; do
+                sleep 5 &
+                interval_pid=$!
+                if status=$(curl -sS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code}' "$url"); then
+                  case "$status" in
+                    2[0-9][0-9]) printf 'OK %s HTTP %s\n' "$url" "$status" ;;
+                    *) printf 'ERROR %s HTTP %s\n' "$url" "$status" >&2 ;;
+                  esac
+                else
+                  printf 'ERROR %s curl exit %s\n' "$url" "$?" >&2
+                fi
+                wait "$interval_pid"
+              done

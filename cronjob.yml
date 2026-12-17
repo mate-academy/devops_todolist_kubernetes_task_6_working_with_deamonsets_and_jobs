@@ -1,0 +1,42 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: todoapp-health-check
+  namespace: mateapp
+spec:
+  schedule: "*/4 * * * *"
+  concurrencyPolicy: Allow
+  successfulJobsHistoryLimit: 10
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: curl
+              image: ikulyk404/busyboxplus:curl
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  cpu: 100m
+                  memory: 32Mi
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  url=http://todoapp-service.todoapp.svc/api/health
+                  status=$(curl -sS --connect-timeout 3 --max-time 10 -o /dev/null -w '%{http_code}' "$url") || {
+                    exit_code=$?
+                    printf 'ERROR %s curl exit %s\n' "$url" "$exit_code" >&2
+                    exit "$exit_code"
+                  }
+                  case "$status" in
+                    2[0-9][0-9]) printf 'OK %s HTTP %s\n' "$url" "$status" ;;
+                    *)
+                      printf 'ERROR %s HTTP %s\n' "$url" "$status" >&2
+                      exit 1
+                      ;;
+                  esac
