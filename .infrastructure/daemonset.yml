@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: curl-daemonset
+  namespace: mateapp
+  labels:
+    app: curl-daemonset
+spec:
+  selector:
+    matchLabels:
+      app: curl-daemonset
+  template:
+    metadata:
+      labels:
+        app: curl-daemonset
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:8.11.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                echo "$(date) - requesting todoapp"
+                curl -s -o /dev/null -w "HTTP status: %{http_code}\n" http://todoapp-service.mateapp.svc.cluster.local/api/health
+                sleep 5
+              done
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
