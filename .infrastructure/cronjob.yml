@@ -15,7 +15,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: curl
-              image: curlimages/curl:8.11.1
+              image: ikulyk404/busyboxplus:curl
               command: ["/bin/sh", "-c"]
               args:
                 - |

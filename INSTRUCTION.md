@@ -43,7 +43,7 @@ kubectl logs -n mateapp job/manual-test
 Expected: the response of the `/api/health` endpoint and the job status `Complete`.
 
 ## Configuration notes
-- Image: `curlimages/curl:8.11.1`. The task suggests `busyboxplus:curl`, but that image is published in the legacy Docker manifest v1 format, which containerd 2.1+ no longer supports, so pods end up in `ErrImagePull`. `curlimages/curl` provides the same `curl` and `/bin/sh`.
+- Image: `ikulyk404/busyboxplus:curl` (the `busyboxplus:curl` image with `curl` and `/bin/sh` included), used by both the DaemonSet and the CronJob.
 - Resources: requests `10m` CPU / `16Mi` memory, limits `50m` CPU / `32Mi` memory. The containers only run a tiny `curl`, so small values are enough.
 - CronJob: `concurrencyPolicy: Allow`, `successfulJobsHistoryLimit: 10`, `failedJobsHistoryLimit: 5`.
 - Both manifests belong to the `mateapp` namespace.
