@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: mate-server
+  namespace: mateapp
+  labels:
+    app: mate-server
+spec:
+  selector:
+    matchLabels:
+      app: mate-server
+  template:
+    metadata:
+      labels:
+       app: mate-server
+    spec:
+     containers:
+     - name: mate-server
+       image: ikulyk404/busyboxplus:curl
+       command: ["sh", "-c", "while true; do curl todoapp-service.todoapp; sleep 5; done"]
+       resources:
+        requests:
+          cpu: "100m"
+          memory: "100Mi"
+        limits:
+          cpu: "200m"
+          memory: "200Mi"
+    
