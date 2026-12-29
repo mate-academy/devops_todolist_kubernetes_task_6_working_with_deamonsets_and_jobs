@@ -2,6 +2,12 @@
 
 ## Deploy
 
+Create the namespace if it does not already exist:
+
+```bash
+kubectl create namespace mateapp --dry-run=client -o yaml | kubectl apply -f -
+```
+
 Apply the DaemonSet:
 
 ```bash
@@ -44,8 +50,14 @@ Run a manual test:
 kubectl create job manual-health-check --from=cronjob/todoapp-health-checker -n mateapp
 ```
 
-Check CronJob logs:
+Find the CronJob Pods:
 
 ```bash
-kubectl logs -n mateapp &lt;POD_NAME&gt;
+kubectl get pods -n mateapp
+```
+
+Check CronJob logs using the actual Pod name from the previous command:
+
+```bash
+kubectl logs -n mateapp NAME_FROM_PREVIOUS_COMMAND
 ```
