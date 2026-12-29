@@ -1,4 +1,3 @@
-
 # Instructions
 
 ## Deploy
@@ -42,13 +41,11 @@ kubectl get jobs -n mateapp
 Run a manual test:
 
 ```bash
-kubectl create job manual-health-check \
-  --from=cronjob/todoapp-health-checker \
-  -n mateapp
+kubectl create job manual-health-check --from=cronjob/todoapp-health-checker -n mateapp
 ```
 
 Check CronJob logs:
 
 ```bash
-kubectl logs -n mateapp <POD_NAME>
+kubectl logs -n mateapp &lt;POD_NAME&gt;
 ```
