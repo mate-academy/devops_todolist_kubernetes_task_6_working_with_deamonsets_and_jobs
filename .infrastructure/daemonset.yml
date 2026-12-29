@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: DaemonSet
+
+metadata:
+  name: todoapp-checker
+  namespace: mateapp
+  labels:
+    app: todoapp-checker
+
+spec:
+  selector:
+    matchLabels:
+      app: todoapp-checker
+
+  template:
+    metadata:
+      labels:
+        app: todoapp-checker
+
+    spec:
+      containers:
+        - name: checker
+          image: busyboxplus:curl
+
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -sS http://todoapp-service.todoapp.svc.cluster.local:80/ || true
+                sleep 5
+              done
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "100Mi"
+            limits:
+              cpu: "200m"
+              memory: "200Mi"
